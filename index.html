@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global News Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #1e1e2e;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --tag-pol: #1e3a5f;
+    --tag-pol-t: #7eb3ff;
+    --tag-eco: #1a3d2b;
+    --tag-eco-t: #5dca8a;
+    --tag-soc: #3d1a2b;
+    --tag-soc-t: #f07eb3;
+    --tag-tec: #1a1f3d;
+    --tag-tec-t: #7e9fff;
+    --tag-int: #3d2e1a;
+    --tag-int-t: #f0be7e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+  }
+
+  header .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header .logo span { color: var(--accent); }
+
+  header .badge {
+    font-size: 11px;
+    background: var(--accent2);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .category-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .cat-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .cat-btn:hover { color: var(--text); border-color: var(--accent); }
+  .cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .country-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .country-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 6px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .country-btn:hover { border-color: var(--accent); color: var(--text); }
+  .country-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+  .country-btn .flag { font-size: 24px; display: block; margin-bottom: 6px; }
+
+  .result-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    min-height: 200px;
+  }
+
+  .placeholder {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 3rem 0;
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 3rem 0;
+  }
+
+  .news-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .news-flag { font-size: 32px; }
+
+  .news-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .news-date {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .insight-box {
+    background: rgba(79,142,247,0.07);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin-bottom: 1.25rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .insight-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .news-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .news-item:last-child { border-bottom: none; }
+
+  .news-item-title {
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .news-detail {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-right: 8px;
+    margin-bottom: 5px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-政治 { background: var(--tag-pol); color: var(--tag-pol-t); }
+  .tag-経済 { background: var(--tag-eco); color: var(--tag-eco-t); }
+  .tag-社会 { background: var(--tag-soc); color: var(--tag-soc-t); }
+  .tag-テクノロジー { background: var(--tag-tec); color: var(--tag-tec-t); }
+  .tag-国際関係 { background: var(--tag-int); color: var(--tag-int-t); }
+
+  .error { color: #f07e7e; font-size: 14px; padding: 2rem 0; text-align: center; }
+
+  .api-key-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .api-key-bar label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .api-key-bar input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Space Grotesk', monospace;
+  }
+  .api-key-bar input:focus { outline: none; border-color: var(--accent); }
+  .api-key-bar button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Global<span>News</span></div>
+  <div class="badge">AI powered</div>
+</header>
+
+<div class="container">
+
+  <div class="api-key-bar">
+    <label>Anthropic API Key</label>
+    <input type="password" id="api-key" placeholder="sk-ant-..." />
+    <button onclick="saveKey()">保存</button>
+    <span id="key-status" style="font-size:12px;color:var(--muted);"></span>
+  </div>
+
+  <div class="category-bar">
+    <button class="cat-btn active" onclick="setCategory(this,'全カテゴリ')">全カテゴリ</button>
+    <button class="cat-btn" onclick="setCategory(this,'政治')">政治</button>
+    <button class="cat-btn" onclick="setCategory(this,'経済')">経済</button>
+    <button class="cat-btn" onclick="setCategory(this,'社会')">社会</button>
+    <button class="cat-btn" onclick="setCategory(this,'テクノロジー')">テクノロジー</button>
+    <button class="cat-btn" onclick="setCategory(this,'国際関係')">国際関係</button>
+  </div>
+
+  <div class="country-grid" id="grid"></div>
+
+  <div class="result-area" id="result">
+    <div class="placeholder">APIキーを入力して、国を選んでください</div>
+  </div>
+
+</div>
+
+<script>
+const countries = [
+  {name:"アメリカ", flag:"🇺🇸"},
+  {name:"中国", flag:"🇨🇳"},
+  {name:"日本", flag:"🇯🇵"},
+  {name:"ドイツ", flag:"🇩🇪"},
+  {name:"フランス", flag:"🇫🇷"},
+  {name:"イギリス", flag:"🇬🇧"},
+  {name:"インド", flag:"🇮🇳"},
+  {name:"韓国", flag:"🇰🇷"},
+  {name:"ロシア", flag:"🇷🇺"},
+  {name:"ウクライナ", flag:"🇺🇦"},
+  {name:"イスラエル", flag:"🇮🇱"},
+  {name:"台湾", flag:"🇹🇼"},
+  {name:"ブラジル", flag:"🇧🇷"},
+  {name:"サウジアラビア", flag:"🇸🇦"},
+  {name:"トルコ", flag:"🇹🇷"},
+];
+
+let currentCategory = '全カテゴリ';
+let apiKey = localStorage.getItem('anthropic_key') || '';
+
+if (apiKey) {
+  document.getElementById('api-key').value = apiKey;
+  document.getElementById('key-status').textContent = '✓ 保存済み';
+}
+
+function saveKey() {
+  apiKey = document.getElementById('api-key').value.trim();
+  localStorage.setItem('anthropic_key', apiKey);
+  document.getElementById('key-status').textContent = '✓ 保存しました';
+}
+
+function setCategory(btn, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCategory = cat;
+}
+
+const grid = document.getElementById('grid');
+countries.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'country-btn';
+  btn.innerHTML = `<span class="flag">${c.flag}</span>${c.name}`;
+  btn.addEventListener('click', () => {
+    if (!apiKey) { alert('先にAPIキーを入力してください'); return; }
+    document.querySelectorAll('.country-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    fetchNews(c.name, c.flag);
+  });
+  grid.appendChild(btn);
+});
+
+async function fetchNews(country, flag) {
+  const result = document.getElementById('result');
+  result.innerHTML = `<div class="loading">取得中...</div>`;
+
+  const prompt = `${country}の最近の主要ニュース（${currentCategory}）を5件、以下のJSON形式のみで返してください。説明文やマークダウン不要。
+
+{"insight":"ビジネス・社会的観点からの示唆2〜3文","news":[{"title":"タイトル","tag":"政治/経済/社会/テクノロジー/国際関係","detail":"詳細1〜2文"}]}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-opus-4-5",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) { result.innerHTML = `<div class="error">APIエラー: ${data.error?.message || res.status}</div>`; return; }
+
+    const text = (data.content || []).map(i => i.text || "").join("").replace(/```json|```/g,"").trim();
+    const parsed = JSON.parse(text);
+
+    result.innerHTML = `
+      <div class="news-header">
+        <span class="news-flag">${flag}</span>
+        <div>
+          <div class="news-title">${country}</div>
+          <div class="news-date">${currentCategory} · ${new Date().toLocaleDateString('ja-JP')}</div>
+        </div>
+      </div>
+      <div class="insight-box">
+        <div class="insight-label">TODAY'S INSIGHT</div>
+        ${parsed.insight}
+      </div>
+      ${parsed.news.map(n => `
+        <div class="news-item">
+          <div><span class="tag tag-${n.tag}">${n.tag}</span><span class="news-item-title">${n.title}</span></div>
+          <div class="news-detail">${n.detail}</div>
+        </div>
+      `).join('')}
+    `;
+  } catch(e) {
+    result.innerHTML = `<div class="error">エラー: ${e.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
